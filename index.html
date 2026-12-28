@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>State-ment of Fact: the daily US states trivia drive</title>
+<meta name="description" content="Ten questions a day about what makes each US state one of a kind. Spot the true fact, beat the clock and drive coast to coast.">
+<meta name="theme-color" content="#0b5c46">
+<meta property="og:title" content="State-ment of Fact">
+<meta property="og:description" content="10 questions a day. One true fact each. How far west can you get?">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230b5c46'/><rect x='2.5' y='2.5' width='27' height='27' rx='5' fill='none' stroke='white' stroke-width='2'/><path d='M9 16l5 5 9-10' fill='none' stroke='%23ffc72c' stroke-width='4'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="road" aria-hidden="true"></canvas>
+<header>
+  <div id="progress" aria-hidden="true"></div>
+  <strong id="odo"></strong>
+  <button id="sound" type="button"></button>
+</header>
+<main id="app"></main>
+<div id="live" class="sr" role="status"></div>
+<noscript>State-ment of Fact needs JavaScript to run.</noscript>
+<script src="states.js"></script>
+<script src="questions.js"></script>
+<script src="scenery.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
