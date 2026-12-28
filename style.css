@@ -57,3 +57,4 @@ h2 b{color:var(--yellow);font-weight:900}
 .review li b{font-weight:900}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:560px){body{font-size:16px}main{padding-bottom:130px}.answered svg{display:none}header{padding-top:10px}.q{padding:16px 16px 14px}}
+@media(max-height:900px) and (min-width:561px){main{padding-bottom:90px}.q svg{height:clamp(80px,16vh,140px)}.answered svg{display:none}}

@@ -17,7 +17,7 @@ const Scenery = (() => {
     ["#7f82b8","#ffb380","#6b5c80","#c49a4e",16,["city","palm","palm","tree"]],
     ["#6f6ba6","#ff9c73","#c65f74","#e0b981",3,["palm","umbrella","palm","grass"]]
   ];
-  let trip = 0, target = 0, W, H, S;
+  let trip = 0, target = 0, last = 0, W, H, S;
   const hash = n => { const x = Math.sin(n * 127.1) * 43758.5; return x - Math.floor(x); };
   const hex = h => [1,3,5].map(i => parseInt(h.slice(i, i + 2), 16));
   const mix = (a, b, t) => { a = hex(a); b = hex(b); return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t))})`; };
@@ -75,8 +75,9 @@ const Scenery = (() => {
     [-8, 6].forEach(d => { R("#17211d", x + d, y - 3 + bob, 5, 5); R("#b9c2c4", x + d + 2, y - 1 + bob, 1, 1); });
   }
   function loop(t) {
+    const ease = 1 - Math.exp(-Math.min(t - last, 1000) / 470); last = t; // same speed at any frame rate
     if (still.matches) { if (trip !== target) { trip = target; draw(t); } }
-    else if (!document.hidden) { const d = target - trip; trip = Math.abs(d) < .0002 ? target : trip + d * .035; draw(t); }
+    else if (!document.hidden) { const d = target - trip; trip = Math.abs(d) < .0002 ? target : trip + d * ease; draw(t); }
     requestAnimationFrame(loop);
   }
   addEventListener("resize", size); size(); requestAnimationFrame(loop);
