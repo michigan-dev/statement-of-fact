@@ -20,20 +20,22 @@ function dailySet(day) {
   return PLAN.flatMap(([level, n], tier) => {
     const pool = QUESTIONS[level], days = Math.floor(pool.length / n);
     const cycle = Math.floor(day / days), slot = ((day % days) + days) % days;
-    return shuffle(pool, rng(1000 * (tier + 1) + cycle)).slice(slot * n, slot * n + n).map((q, i) => ({
-      level, states: q[0], answer: q[1], fact: q[3],
-      options: shuffle([q[1], ...q[2]], rng(day * 100 + tier * 10 + i + 7))
-    }));
+    return shuffle(pool, rng(1000 * (tier + 1) + cycle)).slice(slot * n, slot * n + n).map((q, i) => card(q, level, rng(day * 100 + tier * 10 + i + 7)));
   });
+}
+function card(q, level, r) {
+  return { level, states: q[0], answer: q[1], fact: q[3], options: shuffle([q[1], ...q[2]], r) };
 }
 
 /* ---------- saved state ---------- */
-let save = { games: {}, sound: true };
+let save = { games: {}, seen: [], sound: true };
 try { save = Object.assign(save, JSON.parse(localStorage.getItem(KEY))); } catch {}
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch {} };
 
-const today = Math.max(0, dayNumber()), set = dailySet(today), route = ROUTES[today % ROUTES.length];
-const start0 = route[0][0], goal = route.at(-1)[0], city = name => name.split(",")[0];
+const today = Math.max(0, dayNumber());
+let set = dailySet(today), route = ROUTES[today % ROUTES.length], bonus = false;
+let start0 = route[0][0], goal = route.at(-1)[0];
+const city = name => name.split(",")[0];
 let game = save.games[today], timer = 0;
 const total = g => g.answers.reduce((s, a) => s + a.miles, 0);
 const done = g => g && g.answers.length === set.length;
@@ -43,6 +45,29 @@ function streak() {
   let n = 0, d = done(save.games[today]) ? today : today - 1;
   while (save.games[d] && save.games[d].answers.length === 10) { n++; d--; }
   return n;
+}
+
+/* ---------- bonus drives: fresh facts, never saved to the daily score or streak ---------- */
+function bonusSet() {
+  const daily = new Set(dailySet(today).map(q => q.answer));
+  return PLAN.flatMap(([level, n]) => {
+    const free = QUESTIONS[level].filter(q => !daily.has(q[1]));
+    let unseen = free.filter(q => !save.seen.includes(q[1]));
+    if (unseen.length < n) { // every fact at this level has come up: start the deck again
+      save.seen = save.seen.filter(a => !free.some(q => q[1] === a)); unseen = free;
+    }
+    const picks = shuffle(unseen, Math.random).slice(0, n);
+    save.seen.push(...picks.map(q => q[1]));
+    return picks.map(q => card(q, level, Math.random));
+  });
+}
+function newFacts() {
+  clearInterval(timer);
+  const others = ROUTES.filter(x => x !== route);
+  bonus = true; set = bonusSet(); store();
+  route = others[Math.floor(Math.random() * others.length)];
+  start0 = route[0][0]; goal = route.at(-1)[0]; game = null;
+  app.className = ""; home(); scrollTo(0, 0); $(".go").focus({ preventScroll: true });
 }
 
 /* ---------- helpers ---------- */
@@ -135,17 +160,19 @@ function home() {
       el("h1", { textContent: "State-ment of Fact" }),
       el("p", { className: "lead", textContent: "Ten questions. Four claims each. Only one is true. How far can you get?" }),
       ends(), routeMap(),
-      el("button", { className: "go", textContent: "Start today's drive", onclick: start }),
-      el("p", { className: "meta", textContent: `Drive #${today + 1}` + (s ? ` · ${s}-day streak` : "") })),
+      el("button", { className: "go", textContent: bonus ? "Start bonus drive" : "Start today's drive", onclick: start }),
+      el("p", { className: "meta", textContent: bonus ? "Bonus drive: just for fun, your daily score is safe" : `Drive #${today + 1}` + (s ? `, ${s}-day streak` : "") })),
     el("details", {},
       el("summary", { textContent: "How to play" }),
       el("p", { textContent: "Each question names one or more states. Pick the claim that is true of them and of no other state." }),
       el("p", { textContent: "Watch out: a decoy may be perfectly true, but also true somewhere else." }),
       el("p", { textContent: `You have ${SECONDS} seconds per question. A right answer is worth 200 miles, plus up to 100 for speed. A perfect 3,000 gets you to the day's goal; every route is scaled to that distance.` }),
-      el("p", { textContent: "Questions 1-5 are a cruise, 6-8 get steeper, and 9-10 are tough history. A new set arrives at midnight, your time." })));
+      el("p", { textContent: "Questions 1-5 are a cruise, 6-8 get steeper, and 9-10 are tough history. A new set arrives at midnight, your time. Want more? Finish the daily drive and press New facts." })));
 }
 function start() {
-  game = save.games[today] = { answers: [] }; store(); beep([[392, 0], [523, .1]]); ask();
+  game = { answers: [] };
+  if (!bonus) save.games[today] = game;
+  store(); beep([[392, 0], [523, .1]]); ask();
 }
 function ask() {
   const i = game.answers.length, q = set[i];
@@ -203,7 +230,7 @@ function place(m) {
 }
 function shareText() {
   const row = game.answers.map(a => a.miles ? "🟩" : "🟥");
-  return `State-ment of Fact #${today + 1}\n🚗 ${city(start0)} to ${city(goal)}: ${fmt(total(game))} of 3,000 miles\n${row.slice(0, 5).join("")} ${row.slice(5, 8).join("")} ${row.slice(8).join("")}\n${location.origin + location.pathname}`;
+  return `State-ment of Fact ${bonus ? "bonus drive" : "#" + (today + 1)}\n🚗 ${city(start0)} to ${city(goal)}: ${fmt(total(game))} of 3,000 miles\n${row.slice(0, 5).join("")} ${row.slice(5, 8).join("")} ${row.slice(8).join("")}\n${location.origin + location.pathname}`;
 }
 async function share(e) {
   const b = e.currentTarget, text = shareText();
@@ -222,18 +249,22 @@ function finish() {
   app.className = "";
   app.replaceChildren(
     el("section", { className: "sign end" },
-      el("div", { textContent: `Drive #${today + 1} complete` }),
+      el("div", { textContent: bonus ? "Bonus drive complete" : `Drive #${today + 1} complete` }),
       el("div", { className: "miles" }, fmt(m), el("small", { textContent: " miles" })),
       el("h2", { textContent: place(m), tabIndex: -1 }),
       routeMap(m), ends(),
       el("div", { className: "marks", role: "img", ariaLabel: `${right} of 10 correct` }, ...set.map((q, k) => shapes(q.states, game.answers[k].miles))),
       el("button", { className: "go", textContent: "Share your drive", onclick: share }),
-      el("div", { className: "stats" }, stat(`${right}/10`, "correct"), stat(streak(), "day streak"), stat(fmt(Math.max(...games.map(total))), "best miles")),
+      el("button", { className: "go alt", textContent: "New facts", onclick: newFacts }),
+      bonus ? el("button", { className: "go alt", textContent: "Back to today's result", onclick: () => location.reload() }) : "",
+      bonus ? el("p", { className: "meta", textContent: `${right} of 10 correct` })
+        : el("div", { className: "stats" }, stat(`${right}/10`, "correct"), stat(streak(), "day streak"), stat(fmt(Math.max(...games.map(total))), "best miles")),
       next),
-    el("details", { className: "review" }, el("summary", { textContent: "Review today's facts" }),
+    el("details", { className: "review" }, el("summary", { textContent: bonus ? "Review these facts" : "Review today's facts" }),
       el("ol", {}, ...set.map((q, i) => el("li", {}, el("b", { textContent: `${game.answers[i].miles ? "✓" : "✗"} ${names(q.states)}: ` }), q.answer + ".", el("br"), q.fact)))));
   scrollTo(0, 0); $("h2").focus({ preventScroll: true });
   clearInterval(timer);
+  if (bonus) return;
   const tick = () => {
     if (dayNumber() > today) return location.reload();
     const n = new Date(), s = Math.ceil((new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1) - n) / 1000);
@@ -247,7 +278,7 @@ addEventListener("keydown", e => {
   if (k >= 0 && e.key.length === 1 && game && game.started) answer(k);
 });
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && !(game && game.started) && dayNumber() > today) location.reload();
+  if (!document.hidden && !bonus && !(game && game.started) && dayNumber() > today) location.reload();
 });
 
 soundLabel();
