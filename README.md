@@ -6,7 +6,7 @@ Each day everyone gets the same 10 questions. Each names one or more states and 
 
 - Questions 1-5: standard. 6-8: harder. 9-10: very difficult history.
 - 25 seconds each. A right answer earns 200 miles plus up to 100 for speed.
-- 3,000 miles is a perfect coast-to-coast run.
+- Each day has a start and goal city (`routes.js`). A perfect 3,000 miles reaches the goal, and the end screen maps how far you got.
 
 ## Adding questions
 

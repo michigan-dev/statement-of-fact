@@ -15,9 +15,9 @@ button:focus-visible,summary:focus-visible{outline:4px solid var(--yellow);outli
 #sound{border:2px solid var(--ink);border-radius:6px;background:#fff;padding:5px 10px 2px;font-size:14px;min-height:36px}
 main{width:100%;max-width:700px;margin:0 auto;padding:4px 16px 190px}
 .sign{position:relative;background:var(--green);color:#fff;border-radius:18px;padding:20px 22px;box-shadow:inset 0 0 0 4px var(--green),inset 0 0 0 7px #fff,0 5px 0 #0003}
-.home{text-align:center;margin-top:min(6vh,50px);padding:34px 26px 28px}
+.home{text-align:center;margin-top:min(2vh,20px);padding:28px 26px 22px}
 h1{font-weight:900;font-size:clamp(42px,11.5vw,82px);line-height:.92;margin:0;letter-spacing:-.025em;text-wrap:balance}
-.lead{font-size:clamp(18px,4.5vw,22px);margin:16px auto 22px;max-width:25em;text-wrap:balance}
+.lead{font-size:clamp(18px,4.5vw,22px);margin:12px auto 16px;max-width:25em;text-wrap:balance}
 .go{display:block;width:100%;background:var(--yellow);color:var(--ink);border:3px solid var(--ink);border-radius:var(--r);font-weight:900;font-size:22px;padding:15px 18px 11px;min-height:56px}
 @media(hover:hover){.go:hover{background:#ffd65c}}.go:active{transform:translateY(2px)}
 .meta{margin:14px 0 0;font-size:16px}
@@ -56,5 +56,17 @@ h2 b{color:var(--yellow);font-weight:900}
 .review li{padding:10px 0;border-top:2px solid #d5dcd8}
 .review li b{font-weight:900}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.route{display:block;width:100%;height:clamp(130px,25vh,230px);margin:10px 0 14px;overflow:visible}
+.route .land{fill:#ffffff2e;stroke:var(--green);stroke-width:1.5}
+.route polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.route .todo{stroke:#fff;stroke-width:6;stroke-dasharray:2 15}
+.route .did{stroke:var(--yellow);stroke-width:11}
+.route .from{fill:#fff;stroke:var(--deep);stroke-width:5}
+.route .flag{fill:#fff;stroke:#fff;stroke-width:5;stroke-linejoin:round}
+.route .pin{fill:var(--yellow);stroke:var(--ink);stroke-width:5;stroke-linejoin:round}
+.ends{display:flex;justify-content:space-between;gap:16px;text-align:right;font-weight:800;line-height:1.2}
+.ends div:last-child{text-align:left;order:-1}
+.ends small{display:block;font-size:14px;font-weight:600}
+.miles small{font-size:.3em;letter-spacing:0}
 @media(max-width:560px){body{font-size:16px}main{padding-bottom:130px}.answered svg{display:none}header{padding-top:10px}.q{padding:16px 16px 14px}}
-@media(max-height:900px) and (min-width:561px){main{padding-bottom:90px}.q svg{height:clamp(80px,16vh,140px)}.answered svg{display:none}}
+@media(max-height:900px) and (min-width:561px){main{padding-bottom:90px}.q svg{height:clamp(80px,16vh,140px)}.answered svg{display:none}h1{font-size:58px}.miles{font-size:80px}.marks{margin:10px 0}}
