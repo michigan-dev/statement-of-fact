@@ -49,7 +49,11 @@ h2 b{color:var(--yellow);font-weight:900}
 .fact p{margin:0 0 12px}.fact strong{font-weight:900;font-size:20px;display:block;margin-bottom:3px}
 .end{text-align:center;padding:28px 24px 24px}
 .miles{font-size:clamp(56px,17vw,108px);font-weight:900;line-height:.9;letter-spacing:-.03em;margin:8px 0 6px;font-variant-numeric:tabular-nums}
-.marks{font-size:clamp(17px,5.4vw,26px);letter-spacing:2px;margin:16px 0;white-space:nowrap}
+.marks{display:grid;grid-template-columns:repeat(5,1fr);gap:10px 12px;margin:16px 0}
+.marks svg{display:block;width:100%;height:46px}
+.marks path{stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.marks .yes path{fill:#6fdc8c;stroke:#6fdc8c}.marks .no path{fill:#ff6a5c;stroke:#ff6a5c}
+@media(min-width:561px){.marks{grid-template-columns:repeat(10,1fr);gap:12px}}
 .stats{display:flex;justify-content:center;gap:26px;margin:18px 0 4px}
 .stats div{font-size:15px}.stats b{display:block;font-size:26px;font-weight:900;line-height:1.1}
 .review ol{padding:0;margin:10px 0 0;list-style:none}

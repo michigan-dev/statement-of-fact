@@ -87,6 +87,22 @@ function routeMap(m) {
   if (m != null) add("path", { d: `M${p.x} ${p.y}l-22 -34a27 27 0 1 1 44 0z`, class: "pin" });
   return svg;
 }
+/* One result tile: the question's state or states, each scaled to fill its cell. */
+function shapes(codes, ok) {
+  const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg");
+  const cols = Math.ceil(Math.sqrt(codes.length)), rows = Math.ceil(codes.length / cols), cell = 100 / cols;
+  svg.setAttribute("viewBox", "0 0 100 100"); svg.setAttribute("class", ok ? "yes" : "no");
+  codes.forEach((c, i) => {
+    const n = STATES[c][1].match(/-?[\d.]+/g).map(Number), xs = n.filter((_, k) => k % 2 === 0), ys = n.filter((_, k) => k % 2);
+    const x = Math.min(...xs), y = Math.min(...ys), w = Math.max(...xs) - x, h = Math.max(...ys) - y, z = (cell - 6) / Math.max(w, h);
+    const inRow = Math.min(cols, codes.length - Math.floor(i / cols) * cols);
+    const cx = (100 - inRow * cell) / 2 + (i % cols + .5) * cell, cy = (100 - rows * cell) / 2 + (Math.floor(i / cols) + .5) * cell;
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", STATES[c][1]); p.setAttribute("transform", `translate(${cx - (x + w / 2) * z} ${cy - (y + h / 2) * z}) scale(${z})`);
+    svg.append(p);
+  });
+  return svg;
+}
 const ends = () => el("div", { className: "ends" },
   el("div", {}, el("small", { textContent: "Start" }), start0), el("div", {}, el("small", { textContent: "Goal" }), goal));
 let audio;
@@ -201,7 +217,6 @@ async function share(e) {
 function finish() {
   const m = total(game), games = Object.values(save.games).filter(done), right = game.answers.filter(a => a.miles).length;
   hud(); Scenery.go(m / 3000);
-  const row = game.answers.map(a => a.miles ? "🟩" : "🟥");
   const stat = (n, l) => el("div", {}, el("b", { textContent: n }), l);
   const next = el("p", { className: "meta" });
   app.className = "";
@@ -211,7 +226,7 @@ function finish() {
       el("div", { className: "miles" }, fmt(m), el("small", { textContent: " miles" })),
       el("h2", { textContent: place(m), tabIndex: -1 }),
       routeMap(m), ends(),
-      el("div", { className: "marks", role: "img", ariaLabel: `${right} of 10 correct`, textContent: `${row.slice(0, 5).join("")} ${row.slice(5, 8).join("")} ${row.slice(8).join("")}` }),
+      el("div", { className: "marks", role: "img", ariaLabel: `${right} of 10 correct` }, ...set.map((q, k) => shapes(q.states, game.answers[k].miles))),
       el("button", { className: "go", textContent: "Share your drive", onclick: share }),
       el("div", { className: "stats" }, stat(`${right}/10`, "correct"), stat(streak(), "day streak"), stat(fmt(Math.max(...games.map(total))), "best miles")),
       next),
